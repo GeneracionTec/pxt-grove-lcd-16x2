@@ -167,6 +167,7 @@ namespace gTecGroveLcd16x2 {
     //% weight=90
     //% blockGap=16
     export function showCGRAMCharacter(slot: number): void {
+        slot = Math.constrain(slot, 0, 255);
         sendData(slot);
         basic.pause(1);
     }
@@ -181,6 +182,7 @@ namespace gTecGroveLcd16x2 {
     //% weight=85
     //% blockGap=16
     export function showCGRAMCharacterInline(slot: number): string {
+        slot = Math.constrain(slot, 0, 255);
         return String.fromCharCode(slot);
     }
 
@@ -196,6 +198,7 @@ namespace gTecGroveLcd16x2 {
     //% weight=80
     //% blockGap=16
     export function saveCharacterToCGRAM(slot: number, pattern: Image): void {
+        slot = Math.constrain(slot, 0, 7);
         let charBytes: number[] = [0, 0, 0, 0, 0, 0, 0, 0];
 
         // Build the bytes for each row, based on pixels being on or off
@@ -343,6 +346,7 @@ namespace gTecGroveLcd16x2 {
     //% weight=30
     //% blockGap=4
     export function displayLines(value: number): void {
+        value = Math.constrain(value, 1, 2);
         functionSetValues = value == 2 ? functionSetValues | Display2Rows : functionSetValues & ~Display2Rows;
         callFunctionSet();
     }
