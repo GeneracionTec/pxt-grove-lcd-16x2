@@ -1,5 +1,5 @@
 /*
-Grove LCD 16x2 MakeCode extension for micro:Bit
+Grove LCD 16x2 MakeCode extension for micro:bit
 */
 
 enum GTecGroveLcd16x2ShiftElement {
@@ -15,7 +15,7 @@ enum GTecGroveLcd16x2FontSize {
 }
 
 /**
- * Adds blocks for controlling every function of a Grove LCD 16x2
+ * Blocks for controlling every function of a Grove LCD 16x2 module
  */
 //% color=#0132c8 icon="\uf0ad" block="Grove LCD 16x2"
 //% groups=['Basic blocks', 'Custom characters', 'Advanced functionality', 'others']
@@ -47,7 +47,7 @@ namespace gTecGroveLcd16x2 {
     const SetDDRAMAddress       = 0x80;
 
     // Initial values
-    let lcdI2cAddress           = 0x3e;
+    let lcdI2cAddress           = 0x3e; // Default for Seeed Studio's LCD
 
     let entryModeSetValues      = EntryModeIncrement & ~EntryModeShift;
     let displayControlValues    = DisplayOn & ~CursorOn & ~CursorBlinkingOn;
@@ -57,6 +57,9 @@ namespace gTecGroveLcd16x2 {
     // Extension blocks
     // Basic blocks
 
+    /**
+     * Setup LCD with initial values.
+     */
     //% blockId=grove_lcd_16x2_initialize
     //% block="initialize LCD module || with address: $address"
     //% expandableArgumentMode="toggle"
@@ -73,6 +76,9 @@ namespace gTecGroveLcd16x2 {
         callEntryModeSet();
     }
 
+    /**
+     * Show a message on the LCD at current cursor position.
+     */
     //% blockId=grove_lcd_16x2_show_string
     //% block="show string $message"
     //% message.defl="Hello world!"
@@ -81,7 +87,7 @@ namespace gTecGroveLcd16x2 {
     //% blockGap=4
     export function showString(message: string): void {
         if (message.includes("\\[")) {
-            message = parseForEscapedText(message);
+            message = renderEscapedText(message);
         }
         
         for (let i = 0; i < message.length; i++) {
@@ -90,20 +96,21 @@ namespace gTecGroveLcd16x2 {
         }
     }
 
+    /**
+     * Show a numeric value on the LCD at current cursor position.
+     */
     //% blockId=grove_lcd_16x2_show_number
     //% block="show number $value"
     //% group="Basic blocks"
     //% weight=70
     //% blockGap=4
     export function showNumber(value: number): void {
-        let message = value.toString();
-
-        for (let i = 0; i < message.length; i++) {
-            sendData(message.charCodeAt(i));
-            basic.pause(1);
-        }
+        showString(value.toString());
     }
 
+    /**
+     * Move cursor to the given column and row coordinates.
+     */
     //% blockId=grove_lcd_16x2_move_cursor
     //% block="move cursor to column: $column row: $row"
     //% column.min=0 column.max=15 column.defl=0
@@ -122,6 +129,9 @@ namespace gTecGroveLcd16x2 {
         basic.pause(1);
     }
 
+    /**
+     * Clear LCD.
+     */
     //% blockId=grove_lcd_16x2_clear
     //% block="clear screen"
     //% group="Basic blocks"
@@ -132,6 +142,9 @@ namespace gTecGroveLcd16x2 {
         basic.pause(2);
     }
 
+    /**
+     * More cursor to "home" position (column 0, row 0).
+     */
     //% blockId=grove_lcd_16x2_return_home
     //% block="return cursor to home"
     //% group="Basic blocks"
@@ -144,6 +157,9 @@ namespace gTecGroveLcd16x2 {
 
     // Custom character blocks
 
+    /**
+     * Show one of the characters stored in CGRAM based on its code number (0-255).
+     */
     //% blockId=grove_lcd_16x2_show_cgram_character
     //% block="show character $slot"
     //% group="Custom characters"
@@ -155,6 +171,9 @@ namespace gTecGroveLcd16x2 {
         basic.pause(1);
     }
 
+    /**
+     * Return the character in CGRAM based on its code number (0-255).
+     */
     //% blockId=grove_lcd_16x2_show_cgram_character_inline
     //% block="char $slot"
     //% group="Custom characters"
@@ -166,7 +185,8 @@ namespace gTecGroveLcd16x2 {
     }
 
     /**
-    */
+     * Create a character and save it to a slot in CGRAM (0 - 7).
+     */
     //& blockId="grove_lcd_16x2_save_character_to_cgram"
     //% block="Save character to memory slot $slot| $pattern"
     //% slot.min=0 slot.max=7 slot.defl=0
@@ -201,7 +221,8 @@ namespace gTecGroveLcd16x2 {
     }
 
     /**
-    */
+     * Matrix for creating custom characters.
+     */
     //% blockId="grove_lcd_16x2_5x8_matrix"
     //% block="character data"
     //% imageLiteral=1
@@ -220,6 +241,9 @@ namespace gTecGroveLcd16x2 {
     // Entry Mode Set functions
     // Control cursor direction (increment/decrement), shift of entire display
 
+    /**
+     * Set direction in which the cursor will move after showing each character on the LCD.
+     */
     //% blockId=grove_lcd_16x2_entrymode_cursor_direction
     //% block="cursor direction $dir"
     //% group="Advanced functionality"
@@ -230,6 +254,9 @@ namespace gTecGroveLcd16x2 {
         callEntryModeSet();
     }
 
+    /**
+     * Set wether screen will shift position when showing characters or not.
+     */
     //% blockId=grove_lcd_16x2_entrymode_shift_on_off
     //% block="turn display shifting $state"
     //% state.shadow="toggleOnOff"
@@ -244,6 +271,9 @@ namespace gTecGroveLcd16x2 {
     // Display Control functions
     // Control display on/off, cursor on/off, cursor blinking on/off
 
+    /**
+     * Turn LCD on or off.
+     */
     //% blockId=grove_lcd_16x2_display_on_off
     //% block="turn display $state"
     //% state.shadow="toggleOnOff"
@@ -255,6 +285,9 @@ namespace gTecGroveLcd16x2 {
         callDisplayControl();
     }
 
+    /**
+     * Show or hide the cursor on the LCD.
+     */
     //% blockId=grove_lcd_16x2_cursor_on_off
     //% block="turn cursor $state"
     //% state.shadow="toggleOnOff"
@@ -266,6 +299,9 @@ namespace gTecGroveLcd16x2 {
         callDisplayControl();
     }
 
+    /**
+     * Turn cursor blinking on or off.
+     */
     //% blockId=grove_lcd_16x2_cursor_blinking_on_off
     //% block="turn cursor blinking $state"
     //% state.shadow="toggleOnOff"
@@ -280,6 +316,9 @@ namespace gTecGroveLcd16x2 {
     // Cursor or Display shift functions
     // Control cursor or display shift, shift direction
 
+    /**
+     * Select wether to shift cursor or display and in what direction.
+     */
     //% blockId=grove_lcd_16x2_cursor_display_shift
     //% block="shift $element to the $dir"
     //% group="Advanced functionality"
@@ -294,6 +333,9 @@ namespace gTecGroveLcd16x2 {
     // Function Set functions
     // Control interface data length (4/8 bit - not implemented), number of display lines (1/2), font size (5x11/5x8)
     
+    /**
+     * Configure how many lines to use on the LCD (1 - 2).
+     */
     //% blockId=grove_lcd_16x2_display_lines
     //% block="number of display lines: $value"
     //% value.min=1 value.max=2 value.defl=2
@@ -305,6 +347,9 @@ namespace gTecGroveLcd16x2 {
         callFunctionSet();
     }
 
+    /**
+     * Select font size. Only works if implemented on the display being used.
+     */
     //% blockId=grove_lcd_16x2_cursor_font_size
     //% block="font size: $size"
     //% group="Advanced functionality"
@@ -357,8 +402,8 @@ namespace gTecGroveLcd16x2 {
     }
  
     // String parsing function. Parses a string and replaces escape sequences
-    // (for example \[15] or \[0x3F]) with their corresponding character codes (0-255).
-    function parseForEscapedText(text: string): string {
+    // (for example \[15] or \[0x3F]) with the characters with corresponding codes (0-255).
+    function renderEscapedText(text: string): string {
         let result = "";
         let i = 0;
 
