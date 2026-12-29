@@ -119,10 +119,17 @@ namespace gTecGroveLcd16x2 {
     //% weight=60
     //% blockGap=4
     export function moveCursor(column: number, row: number): void {
-        let data = 0x00 | column;
+        // Set data assuming LCD is set to 1 line display operation
+        let data = Math.constrain(0x00 | column, 0x00, 0x4f);
 
-        if (row > 0) {
-            data = 0x40 | column;
+        // Check if LCD is set to 2 line display operation instead
+        if (functionSetValues & Display2Rows) {
+            if (row == 0) {
+                data = Math.constrain(0x00 | column, 0x00, 0x27)
+            }
+            else {
+                data = Math.constrain(0x40 | column, 0x40, 0x67)
+            }
         }
 
         sendCommand(SetDDRAMAddress | data);
